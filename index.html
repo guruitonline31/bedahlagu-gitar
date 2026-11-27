@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bedah Lagu & Gitar — Studio Belajar Gitar Interaktif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            wood: {
+              950: '#120e0b',
+              900: '#1c1612',
+              800: '#29201a',
+              700: '#3d2f26',
+              600: '#5c4638',
+              500: '#8a664e',
+              400: '#b88b68',
+              300: '#d9b38c',
+            },
+            amber: {
+              450: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & acoustic studio subtle textures */
+    body {
+      background-color: #141210;
+      color: #f4f1ea;
+      background-image: radial-gradient(circle at 50% 0%, rgba(217, 119, 6, 0.08) 0%, transparent 60%);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1c1917;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #44403c;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d97706;
+    }
+    .chord-pill {
+      transition: all 0.15s ease;
+    }
+    .chord-pill:hover {
+      transform: translateY(-1px);
+    }
+    .chord-active-pulse {
+      animation: pulseGlow 0.5s ease-out;
+    }
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); transform: scale(1.05); }
+      100% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); transform: scale(1); }
+    }
+    .strum-step-active {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.28) 0%, rgba(217, 119, 6, 0.12) 100%);
+      border-color: #f59e0b !important;
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 8px 20px -4px rgba(245, 158, 11, 0.35);
+    }
+    /* Chord Lyric Formatting */
+    .lyric-line-wrapper {
+      line-height: 2.35;
+    }
+    .chord-token {
+      display: inline-block;
+      position: relative;
+      color: #fbbf24;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 0 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .chord-token:hover, .chord-token.highlighted {
+      background: #f59e0b;
+      color: #141210;
+      border-color: #fde68a;
+      transform: scale(1.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-500 selection:text-stone-950">
+
+  <!-- Toast / Message Box (Pengganti alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Header / Navbar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-stone-950/85 border-b border-stone-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center shadow-lg shadow-amber-900/30">
+          <!-- Guitar Pick & Soundhole SVG Icon -->
+          <svg class="w-6 h-6 text-stone-950" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C7.5 2 4 5.2 4 9.5c0 4.8 5.2 10.5 7.2 12.2.5.4 1.1.4 1.6 0C14.8 20 20 14.3 20 9.5 20 5.2 16.5 2 12 2zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-stone-100 flex items-center gap-2">
+            Bedah Lagu <span class="text-amber-400">&amp; Gitar</span>
+          </h1>
+          <p class="text-[11px] text-stone-400 hidden sm:block">Studio Interaktif Kord, Pola Genjrengan &amp; Panduan Main</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-custom-modal" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700/80 text-xs sm:text-sm font-medium text-stone-200 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          <span>Tempel Lirik/Kord</span>
+        </button>
+        <button id="btn-tuner-modal" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs sm:text-sm font-semibold text-amber-300 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+          <span class="hidden sm:inline">Nada Standar</span>
+          <span class="sm:hidden">Tuner</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Section 1: Pencarian & Pilihan Lagu Populer -->
+    <section class="rounded-2xl bg-stone-900/80 border border-stone-800/90 p-4 sm:p-6 shadow-xl">
+      <div class="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+        <div class="flex-1">
+          <label for="song-search-input" class="block text-xs font-semibold uppercase tracking-wider text-amber-400/90 mb-1.5">
+            Cari &amp; Bedah Lagu Bebas dengan AI
+          </label>
+          <form id="search-form" class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              </div>
+              <input
+                type="text"
+                id="song-search-input"
+                placeholder="Ketik judul lagu & artis... (cth: Akad - Payung Teduh, Yellow - Coldplay)"
+                class="w-full pl-11 pr-4 py-3 rounded-xl bg-stone-950 border border-stone-700/80 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-stone-100 placeholder-stone-500 text-sm outline-none transition"
+              />
+            </div>
+            <button
+              type="submit"
+              id="btn-analyze"
+              class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-bold text-sm shadow-lg shadow-amber-900/30 flex items-center justify-center gap-2 transition active:scale-[0.99] whitespace-nowrap"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span>Bedah Lagu Sekarang</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Preset Lagu Populer -->
+      <div class="mt-4 pt-4 border-t border-stone-800/80">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-medium text-stone-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            Lagu Populer Siap Bedah (Klik langsung):
+          </span>
+        </div>
+        <div id="preset-songs-list" class="flex flex-wrap gap-2">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading Indicator saat AI Membedah -->
+    <div id="loading-overlay" class="hidden rounded-2xl bg-stone-900/90 border border-amber-500/30 p-8 text-center space-y-4">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-400 animate-bounce">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+      </div>
+      <div>
+        <h3 id="loading-title" class="text-lg font-bold text-stone-100">Sedang Membedah Aransemen Gitar...</h3>
+        <p class="text-sm text-stone-400 mt-1">Menganalisis progresi kord, pola genjrengan, tempo, dan struktur lagu secara lengkap.</p>
+      </div>
+    </div>
+
+    <!-- Main Song Breakdown Container -->
+    <div id="breakdown-content" class="space-y-6">
+
+      <!-- Section 2: Header Info Dasar Lagu -->
+      <section class="rounded-2xl bg-gradient-to-br from-stone-900 via-stone-900 to-wood-900 border border-stone-800 p-5 sm:p-7 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amber-500/5 blur-2xl pointer-events-none"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
+              <span>🎸 Hasil Bedah Lagu</span>
+              <span id="song-source-badge" class="text-amber-400/80">• Studio Kurasi</span>
+            </div>
+            <h2 id="song-title" class="text-2xl sm:text-3xl font-extrabold text-stone-100 tracking-tight">Hati-Hati di Jalan</h2>
+            <p id="song-artist" class="text-base sm:text-lg text-amber-400/90 font-medium mt-0.5">Tulus</p>
+            <p id="song-summary" class="text-sm text-stone-400 mt-2 max-w-2xl leading-relaxed">
+              Balada pop orkestral dengan progresi kord manis dan perpindahan bass yang mengalir. Cocok dimainkan dengan petikan lembut di awal lalu genjrengan penuh pada bagian reff.
+            </p>
+          </div>
+
+          <!-- Grid Metrik Musik -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 shrink-0">
+            <div class="rounded-xl bg-stone-950/75 border border-stone-800 p-3 text-center">
+              <span class="block text-[11px] uppercase tracking-wider text-stone-400">Nada Dasar</span>
+              <span id="meta-key" class="block text-lg font-mono font-bold text-amber-400 mt-0.5">F Mayor</span>
+            </div>
+            <div class="rounded-xl bg-stone-950/75 border border-stone-800 p-3 text-center">
+              <span class="block text-[11px] uppercase tracking-wider text-stone-400">Tempo</span>
+              <span id="meta-bpm" class="block text-lg font-mono font-bold text-stone-100 mt-0.5">78 BPM</span>
+            </div>
+            <div class="rounded-xl bg-stone-950/75 border border-stone-800 p-3 text-center">
+              <span class="block text-[11px] uppercase tracking-wider text-stone-400">Birama</span>
+              <span id="meta-time" class="block text-lg font-mono font-bold text-stone-100 mt-0.5">4/4</span>
+            </div>
+            <div class="rounded-xl bg-stone-950/75 border border-stone-800 p-3 text-center">
+              <span class="block text-[11px] uppercase tracking-wider text-stone-400">Capo</span>
+              <span id="meta-capo" class="block text-lg font-mono font-bold text-emerald-400 mt-0.5">Tanpa Capo</span>
+            </div>
+            <div class="col-span-2 sm:col-span-1 rounded-xl bg-stone-950/75 border border-stone-800 p-3 text-center">
+              <span class="block text-[11px] uppercase tracking-wider text-stone-400">Kesulitan</span>
+              <span id="meta-difficulty" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 mt-1">Menengah</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile Tab Navigation (Agar rapi di layar kecil, di desktop tampil terstruktur) -->
+      <div class="flex lg:hidden bg-stone-900 p-1.5 rounded-xl border border-stone-800 gap-1 overflow-x-auto">
+        <button data-tab="all" class="tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-amber-500 text-stone-950 whitespace-nowrap">Semua Bagian</button>
+        <button data-tab="chords" class="tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-stone-300 hover:bg-stone-800 whitespace-nowrap">Diagram Kord</button>
+        <button data-tab="strum" class="tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-stone-300 hover:bg-stone-800 whitespace-nowrap">Pola Iringan</button>
+        <button data-tab="sheet" class="tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-stone-300 hover:bg-stone-800 whitespace-nowrap">Lirik &amp; Kord</button>
+      </div>
+
+      <!-- Section 3: Daftar Kord yang Digunakan (Chord Library SVG + Web Audio) -->
+      <section id="sec-chords" class="breakdown-section rounded-2xl bg-stone-900/80 border border-stone-800 p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-stone-100 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm font-mono">1</span>
+              Daftar Kord &amp; Diagram Fret Interaktif
+            </h3>
+            <p class="text-xs sm:text-sm text-stone-400 mt-0.5">Klik kartu kord atau tombol speaker untuk mendengarkan bunyi petikan gitar akustiknya.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-stone-400 bg-stone-950/70 px-3 py-2 rounded-xl border border-stone-800">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block text-[9px] text-stone-950 font-bold text-center leading-3">1</span> Jari Telunjuk</span>
+            <span><strong class="text-stone-200">O</strong> = Lepas</span>
+            <span><strong class="text-rose-400">X</strong> = Jangan Dipetik</span>
+          </div>
+        </div>
+
+        <div id="chord-diagrams-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
+          <!-- Diagram Kord SVG dirender lewat JS -->
+        </div>
+      </section>
+
+      <!-- Section 4: Pola Iringan (Strumming & Picking Pattern Simulator) -->
+      <section id="sec-strum" class="breakdown-section rounded-2xl bg-stone-900/80 border border-stone-800 p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-stone-100 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm font-mono">2</span>
+              Pola Iringan (Genjrengan &amp; Petikan)
+            </h3>
+            <p id="strum-description" class="text-xs sm:text-sm text-stone-400 mt-0.5">
+              Pola klasik 4/4 Pop Ballad. Tekankan genjrengan pada ketukan ke-2 dan ke-4 agar groove terasa hidup.
+            </p>
+          </div>
+
+          <!-- Kontrol Simulator Pola Iringan -->
+          <div class="flex flex-wrap items-center gap-3 bg-stone-950/80 p-3 rounded-xl border border-stone-800">
+            <button
+              id="btn-play-strum"
+              class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-md shadow-amber-900/20"
+            >
+              <svg id="icon-play-strum" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span id="label-play-strum">Putar Pola Iringan</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <label for="bpm-slider" class="text-xs text-stone-400 font-medium">Tempo:</label>
+              <input type="range" id="bpm-slider" min="45" max="160" value="78" class="w-24 sm:w-28 accent-amber-500 cursor-pointer" />
+              <span id="bpm-display" class="text-xs font-mono font-bold text-amber-400 w-14">78 BPM</span>
+            </div>
+
+            <select id="preview-chord-select" aria-label="Pilih kord untuk simulasi iringan" class="bg-stone-900 border border-stone-700 text-stone-200 text-xs rounded-lg px-2.5 py-2 font-mono focus:border-amber-500 outline-none">
+              <!-- Diisi daftar kord lagu -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Tabs Pola (Utama / Alternatif Petikan) -->
+        <div id="pattern-tabs" class="flex flex-wrap gap-2 mb-4">
+          <!-- Diisi via JS jika ada multiple patterns -->
+        </div>
+
+        <!-- Visualisasi Kotak Ketukan (1 & 2 & 3 & 4 &) -->
+        <div id="strum-visualizer-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2.5 sm:gap-3">
+          <!-- 8 ketukan kedelapan dirender di sini -->
+        </div>
+
+        <!-- Legenda Simbol Iringan -->
+        <div class="mt-4 pt-3 border-t border-stone-800/70 flex flex-wrap gap-4 text-xs text-stone-400">
+          <span class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">↓ (D)</span> Genjreng ke Bawah (Downstroke)</span>
+          <span class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono font-bold">↑ (U)</span> Genjreng ke Atas (Upstroke)</span>
+          <span class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono font-bold">✕ (X)</span> Chuck / Redam Senar (Mute)</span>
+          <span class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">P / 1-2-3</span> Petik Bass / Senar Bawah</span>
+        </div>
+      </section>
+
+      <!-- Section 5: Grid 2 Kolom -> Lirik & Kord Interaktif + Tips & Trik -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Kolom Kiri (8 cols): Lirik & Kord Interaktif -->
+        <section id="sec-sheet" class="breakdown-section lg:col-span-8 rounded-2xl bg-stone-900/80 border border-stone-800 p-5 sm:p-6 shadow-xl flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-800">
+            <div>
+              <h3 class="text-lg sm:text-xl font-bold text-stone-100 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm font-mono">3</span>
+                Lirik &amp; Kord Interaktif
+              </h3>
+              <p class="text-xs text-stone-400 mt-0.5">Klik nama kord di atas lirik untuk mendengar bunyi &amp; melihat posisinya.</p>
+            </div>
+
+            <!-- Toolbar Transpose & Auto-Scroll -->
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Transpose Control -->
+              <div class="flex items-center bg-stone-950 border border-stone-800 rounded-xl p-1">
+                <button id="btn-transpose-down" title="Turunkan 1/2 Nada" class="w-8 h-8 rounded-lg hover:bg-stone-800 text-stone-300 font-bold flex items-center justify-center transition">-1</button>
+                <span id="transpose-badge" class="px-2.5 text-xs font-mono font-bold text-amber-400">Nada Asli</span>
+                <button id="btn-transpose-up" title="Naikkan 1/2 Nada" class="w-8 h-8 rounded-lg hover:bg-stone-800 text-stone-300 font-bold flex items-center justify-center transition">+1</button>
+              </div>
+
+              <!-- Auto-Scroll Control -->
+              <div class="flex items-center bg-stone-950 border border-stone-800 rounded-xl p-1 gap-1">
+                <button id="btn-autoscroll" class="px-3 h-8 rounded-lg bg-stone-800 hover:bg-amber-500 hover:text-stone-950 text-xs font-semibold text-stone-200 flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                  <span id="label-autoscroll">Auto-Scroll</span>
+                </button>
+                <select id="scroll-speed-select" aria-label="Kecepatan Auto-Scroll" class="bg-transparent text-xs text-stone-400 font-mono px-1.5 outline-none cursor-pointer">
+                  <option value="1" class="bg-stone-900">1x</option>
+                  <option value="2" selected class="bg-stone-900">2x</option>
+                  <option value="3" class="bg-stone-900">3x</option>
+                </select>
+              </div>
+
+              <!-- Copy Sheet -->
+              <button id="btn-copy-sheet" title="Salin Lirik & Kord" class="p-2 rounded-xl bg-stone-950 hover:bg-stone-800 border border-stone-800 text-stone-300 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Area Tampilan Chord Sheet -->
+          <div id="chord-sheet-container" class="mt-5 space-y-6 max-h-[640px] overflow-y-auto pr-2 scroll-smooth">
+            <!-- Bagian Intro, Verse, Chorus, Bridge dirender di sini -->
+          </div>
+        </section>
+
+        <!-- Kolom Kanan (4 cols): Tips & Trik Memainkan Lagu + Panduan Dinamika -->
+        <aside class="lg:col-span-4 space-y-6">
+          <section class="rounded-2xl bg-stone-900/80 border border-stone-800 p-5 sm:p-6 shadow-xl">
+            <h3 class="text-lg font-bold text-stone-100 flex items-center gap-2 mb-4">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm font-mono">4</span>
+              Tips &amp; Trik Pelatih Gitar
+            </h3>
+
+            <div id="tips-container" class="space-y-4">
+              <!-- Kartu tips dirender lewat JS -->
+            </div>
+          </section>
+
+          <!-- Progresi Kord Cepat (Quick Loop Player) -->
+          <section class="rounded-2xl bg-gradient-to-b from-wood-900 to-stone-900 border border-amber-500/25 p-5 shadow-xl">
+            <h4 class="text-sm font-bold text-amber-300 uppercase tracking-wider mb-1">Latihan Progresi Utama</h4>
+            <p class="text-xs text-stone-400 mb-3">Dengarkan putaran kord utama lagu ini untuk melatih perpindahan jari.</p>
+            <div id="progression-pills" class="flex flex-wrap items-center gap-2 mb-4">
+              <!-- Pills progresi -->
+            </div>
+            <button id="btn-play-progression" class="w-full py-2.5 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span id="label-play-prog">Putar Progresi Kord</span>
+            </button>
+          </section>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-800/80 bg-stone-950/60 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p>🎸 <strong class="text-stone-300">Bedah Lagu &amp; Gitar</strong> — Sintesis Akustik Web Audio API &amp; Analisis Kord Cerdas.</p>
+      <p>Gunakan earphone/speaker untuk resonansi bass senar 6 &amp; 5 yang lebih jelas.</p>
+    </div>
+  </footer>
+
+  <!-- Modal 1: Tempel Lirik & Kord Sendiri -->
+  <div id="modal-custom" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-stone-700 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-stone-100">Bedah Lirik &amp; Kord Sendiri</h3>
+        <button id="close-custom-modal" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-stone-800">✕</button>
+      </div>
+      <p class="text-xs text-stone-400">
+        Tempel teks lirik beserta kord (gunakan format kurung siku seperti <code class="text-amber-400">[C]Aku [G]ingin [Am]berjalan</code> atau tulis kord di baris atas lirik). Sistem akan mendeteksi semua kord dan membuatkan diagram gitarnya otomatis!
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input type="text" id="custom-title" placeholder="Judul Lagu (cth: Lagu Sendiri)" class="px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-700 text-sm text-stone-100 outline-none focus:border-amber-500" />
+        <input type="text" id="custom-artist" placeholder="Nama Artis / Penyanyi" class="px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-700 text-sm text-stone-100 outline-none focus:border-amber-500" />
+      </div>
+      <textarea id="custom-raw-text" rows="7" placeholder="[Verse 1]&#10;[C]Di bawah langit [G]yang sama&#10;[Am]Kita pernah [F]bercerita&#10;&#10;[Chorus]&#10;[F]Jangan pernah [G]berubah&#10;[C]Tetaplah [Am]di sini" class="w-full p-3.5 rounded-xl bg-stone-950 border border-stone-700 text-sm font-mono text-stone-200 outline-none focus:border-amber-500"></textarea>
+      <div class="flex justify-end gap-2.5">
+        <button id="cancel-custom-modal" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-stone-300">Batal</button>
+        <button id="submit-custom-song" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-stone-950">Bedah Teks Ini</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Referensi Nada Standar Gitar (E A D G B E) -->
+  <div id="modal-tuner" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-stone-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-stone-100">Referensi Nada Standar (E-A-D-G-B-E)</h3>
+        <button id="close-tuner-modal" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-stone-800">✕</button>
+      </div>
+      <p class="text-xs text-stone-400">Klik tombol senar di bawah untuk menyamakan nada gitar akustik Anda sebelum mulai bermain.</p>
+      <div class="grid grid-cols-3 gap-2.5" id="tuner-strings-grid">
+        <!-- 6 tombol senar -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. ENGINE AUDIO AKUSTIK (WEB AUDIO API - KARPLUS-STRONG / HARMONIC PLUCK)
+     * ============================================================================
+     */
+    class AcousticGuitarSynth {
+      constructor() {
+        this.ctx = null;
+        // Frekuensi standar senar 6 (E2) ke senar 1 (E4) dalam Hz
+        this.openStringFreqs = [82.41, 110.00, 146.83, 196.00, 246.94, 329.63];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      // Memetik 1 senar gitar dengan karakter akustik hangat
+      pluckString(stringIndex, fret, timeOffset = 0, duration = 2.0, volume = 0.25) {
+        if (fret === null || fret === undefined || fret < 0) return;
+        this.init();
+
+        const now = this.ctx.currentTime + timeOffset;
+        const baseFreq = this.openStringFreqs[stringIndex];
+        const freq = baseFreq * Math.pow(2, fret / 12);
+
+        // Gabungan 2 osilator (Triangle untuk body hangat + Sawtooth terfilter untuk petikan senar)
+        const oscBody = this.ctx.createOscillator();
+        const oscBright = this.ctx.createOscillator();
+        oscBody.type = 'triangle';
+        oscBright.type = 'sawtooth';
+
+        oscBody.frequency.setValueAtTime(freq, now);
+        oscBright.frequency.setValueAtTime(freq, now);
+
+        // Lowpass filter dinamis (meniru redaman harmonik tinggi senar gitar setelah dipetik)
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(freq * 7, 3600), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 220), now + duration * 0.85);
+        filter.Q.value = 1.5;
+
+        // Envelope amplitudo (serangan cepat, peluruhan alami)
+        const gainNode = this.ctx.createGain();
+        gainNode.gain.setValueAtTime(0.0001, now);
+        gainNode.gain.linearRampToValueAtTime(volume, now + 0.012);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        const brightGain = this.ctx.createGain();
+        brightGain.gain.value = 0.35;
+
+        oscBody.connect(filter);
+        oscBright.connect(brightGain);
+        brightGain.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(this.ctx.destination);
+
+        oscBody.start(now);
+        oscBright.start(now);
+        oscBody.stop(now + duration + 0.05);
+        oscBright.stop(now + duration + 0.05);
+      }
+
+      // Memainkan kord penuh (genjreng bawah atau atas)
+      playChord(frets, direction = 'down', speed = 0.038, duration = 2.1, volume = 0.22) {
+        this.init();
+        if (!frets || !Array.isArray(frets)) return;
+
+        if (direction === 'mute') {
+          this.playPercussiveMute();
+          return;
+        }
+
+        const indices = direction === 'up' ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5];
+        let delay = 0;
+        indices.forEach((strIdx) => {
+          const fret = frets[strIdx];
+          if (fret !== null && fret !== -1) {
+            // Pada genjreng atas (upstroke), biasanya senar tipis lebih dominan
+            const volAdjust = direction === 'up' && strIdx < 2 ? volume * 0.45 : volume;
+            this.pluckString(strIdx, fret, delay, duration, volAdjust);
+            delay += speed;
+          }
+        });
+      }
+
+      // Efek suara "Chuck" / Mute pada gitar akustik
+      playPercussiveMute() {
+        this.init();
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.08;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.02));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 950;
+        filter.Q.value = 1.8;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      // Klik metronom halus
+      playClick(accent = false) {
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(accent ? 1100 : 750, now);
+        gain.gain.setValueAtTime(accent ? 0.12 : 0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
+    }
+
+    const synth = new AcousticGuitarSynth();
+
+    /**
+     * ============================================================================
+     * 2. DATABASE KAMUS KORD GITAR LENGKAP + GENERATOR OTOMATIS
+     * ============================================================================
+     * Format frets: [Senar 6 (E), Senar 5 (A), Senar 4 (D), Senar 3 (G), Senar 2 (B), Senar 1 (e)]
+     * -1 = X (Mute), 0 = O (Open), >0 = Nomor Fret
+     */
+    const CHORD_DICTIONARY = {
+      'C':     { frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
+      'Cmaj7': { frets: [-1, 3, 2, 0, 0, 0], fingers: [0, 3, 2, 0, 0, 0], baseFret: 1 },
+      'Cadd9': { frets: [-1, 3, 2, 0, 3, 3], fingers: [0, 2, 1, 0, 3, 4], baseFret: 1 },
+      'Cm':    { frets: [-1, 3, 5, 5, 4, 3], fingers: [0, 1, 3, 4, 2, 1], baseFret: 3, barre: 3 },
+      'Cm7':   { frets: [-1, 3, 5, 3, 4, 3], fingers: [0, 1, 3, 1, 2, 1], baseFret: 3, barre: 3 },
+      'C#m':   { frets: [-1, 4, 6, 6, 5, 4], fingers: [0, 1, 3, 4, 2, 1], baseFret: 4, barre: 4 },
+      'C#m7':  { frets: [-1, 4, 6, 4, 5, 4], fingers: [0, 1, 3, 1, 2, 1], baseFret: 4, barre: 4 },
+      'Db':    { frets: [-1, 4, 6, 6, 6, 4], fingers: [0, 1, 2, 3, 4, 1], baseFret: 4, barre: 4 },
+
+      'D':     { frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], baseFret: 1 },
+      'Dmaj7': { frets: [-1, -1, 0, 2, 2, 2], fingers: [0, 0, 0, 1, 1, 1], baseFret: 1 },
+      'Dsus2': { frets: [-1, -1, 0, 2, 3, 0], fingers: [0, 0, 0, 1, 3, 0], baseFret: 1 },
+      'Dsus4': { frets: [-1, -1, 0, 2, 3, 3], fingers: [0, 0, 0, 1, 3, 4], baseFret: 1 },
+      'D7':    { frets: [-1, -1, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3], baseFret: 1 },
+      'D/F#':  { frets: [2, -1, 0, 2, 3, 2], fingers: [1, 0, 0, 2, 4, 3], baseFret: 1 },
+      'Dm':    { frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], baseFret: 1 },
+      'Dm7':   { frets: [-1, -1, 0, 2, 1, 1], fingers: [0, 0, 0, 2, 1, 1], baseFret: 1 },
+      'D#m':   { frets: [-1, -1, 1, 3, 4, 2], fingers: [0, 0, 1, 3, 4, 2], baseFret: 1 },
+      'Eb':    { frets: [-1, 6, 8, 8, 8, 6], fingers: [0, 1, 2, 3, 4, 1], baseFret: 6, barre: 6 },
+
+      'E':     { frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], baseFret: 1 },
+      'E7':    { frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0], baseFret: 1 },
+      'Em':    { frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], baseFret: 1 },
+      'Em7':   { frets: [0, 2, 2, 0, 3, 0], fingers: [0, 2, 3, 0, 4, 0], baseFret: 1 },
+
+      'F':     { frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], baseFret: 1, barre: 1 },
+      'Fmaj7': { frets: [-1, -1, 3, 2, 1, 0], fingers: [0, 0, 3, 2, 1, 0], baseFret: 1 },
+      'Fm':    { frets: [1, 3, 3, 1, 1, 1], fingers: [1, 3, 4, 1, 1, 1], baseFret: 1, barre: 1 },
+      'F#':    { frets: [2, 4, 4, 3, 2, 2], fingers: [1, 3, 4, 2, 1, 1], baseFret: 2, barre: 2 },
+      'F#m':   { frets: [2, 4, 4, 2, 2, 2], fingers: [1, 3, 4, 1, 1, 1], baseFret: 2, barre: 2 },
+      'F#m7':  { frets: [2, 4, 2, 2, 2, 2], fingers: [1, 3, 1, 1, 1, 1], baseFret: 2, barre: 2 },
+
+      'G':     { frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], baseFret: 1 },
+      'G6':    { frets: [3, 2, 0, 0, 0, 0], fingers: [2, 1, 0, 0, 0, 0], baseFret: 1 },
+      'G7':    { frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, 0, 0, 0, 1], baseFret: 1 },
+      'G/B':   { frets: [-1, 2, 0, 0, 3, 3], fingers: [0, 1, 0, 0, 3, 4], baseFret: 1 },
+      'Gm':    { frets: [3, 5, 5, 3, 3, 3], fingers: [1, 3, 4, 1, 1, 1], baseFret: 3, barre: 3 },
+      'Gm7':   { frets: [3, 5, 3, 3, 3, 3], fingers: [1, 3, 1, 1, 1, 1], baseFret: 3, barre: 3 },
+      'G#m':   { frets: [4, 6, 6, 4, 4, 4], fingers: [1, 3, 4, 1, 1, 1], baseFret: 4, barre: 4 },
+      'Ab':    { frets: [4, 6, 6, 5, 4, 4], fingers: [1, 3, 4, 2, 1, 1], baseFret: 4, barre: 4 },
+
+      'A':     { frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], baseFret: 1 },
+      'Amaj7': { frets: [-1, 0, 2, 1, 2, 0], fingers: [0, 0, 2, 1, 3, 0], baseFret: 1 },
+      'Asus2': { frets: [-1, 0, 2, 2, 0, 0], fingers: [0, 0, 1, 2, 0, 0], baseFret: 1 },
+      'Asus4': { frets: [-1, 0, 2, 2, 3, 0], fingers: [0, 0, 1, 2, 3, 0], baseFret: 1 },
+      'A7':    { frets: [-1, 0, 2, 0, 2, 0], fingers: [0, 0, 1, 0, 2, 0], baseFret: 1 },
+      'Am':    { frets: [-1, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], baseFret: 1 },
+      'Am7':   { frets: [-1, 0, 2, 0, 1, 0], fingers: [0, 0, 2, 0, 1, 0], baseFret: 1 },
+      'Bb':    { frets: [-1, 1, 3, 3, 3, 1], fingers: [0, 1, 2, 3, 4, 1], baseFret: 1, barre: 1 },
+      'Bbmaj7':{ frets: [-1, 1, 3, 2, 3, 1], fingers: [0, 1, 3, 2, 4, 1], baseFret: 1, barre: 1 },
+      'Bbm':   { frets: [-1, 1, 3, 3, 2, 1], fingers: [0, 1, 3, 4, 2, 1], baseFret: 1, barre: 1 },
+
+      'B':     { frets: [-1, 2, 4, 4, 4, 2], fingers: [0, 1, 2, 3, 4, 1], baseFret: 2, barre: 2 },
+      'B7':    { frets: [-1, 2, 1, 2, 0, 2], fingers: [0, 2, 1, 3, 0, 4], baseFret: 1 },
+      'Bm':    { frets: [-1, 2, 4, 4, 3, 2], fingers: [0, 1, 3, 4, 2, 1], baseFret: 2, barre: 2 },
+      'Bm7':   { frets: [-1, 2, 4, 2, 3, 2], fingers: [0, 1, 3, 1, 2, 1], baseFret: 2, barre: 2 }
+    };
+
+    // Normalisasi & fallback pencari diagram kord
+    function getChordData(chordName) {
+      if (!chordName) return CHORD_DICTIONARY['C'];
+      const clean = chordName.trim();
+      if (CHORD_DICTIONARY[clean]) return CHORD_DICTIONARY[clean];
+
+      // Coba hilangkan ekstensi kompleks (misal Cmaj9 -> Cmaj7 -> C)
+      const rootMatch = clean.match(/^([A-G][#b]?)(m|maj|min|sus|dim|aug|add)?/);
+      if (rootMatch) {
+        const root = rootMatch[1];
+        const qual = rootMatch[2] === 'm' || rootMatch[2] === 'min' ? 'm' : '';
+        if (CHORD_DICTIONARY[root + qual]) return CHORD_DICTIONARY[root + qual];
+        if (CHORD_DICTIONARY[root]) return CHORD_DICTIONARY[root];
+      }
+      return { frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 };
+    }
+
+    /**
+     * ============================================================================
+     * 3. DATA LAGU KURASI POPULER (SIAP PAKAI & FALLBACK CERDAS)
+     * ============================================================================
+     */
+    const PRESET_SONGS = [
+      {
+        id: 'tulus-hati-hati',
+        title: 'Hati-Hati di Jalan',
+        artist: 'Tulus',
+        key: 'F Mayor',
+        bpm: 78,
+        timeSignature: '4/4',
+        capo: 'Tanpa Capo (atau Capo 3 main C)',
+        difficulty: 'Menengah',
+        summary: 'Balada pop hangat dengan progresi kord manis dan perpindahan bass yang mengalir. Sangat enak dimainkan dengan petikan di bagian awal lalu genjrengan penuh pada klimaks reff.',
+        chords: ['F', 'C/E', 'Dm', 'Bb', 'Gm', 'C', 'Am', 'Fmaj7'],
+        customChords: {
+          'C/E': { frets: [0, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 }
+        },
+        mainProgression: ['F', 'C/E', 'Dm', 'Bb', 'Gm', 'C'],
+        patterns: [
+          {
+            name: 'Pola Reff (Genjrengan Emosional)',
+            description: 'Gunakan genjrengan lembut yang makin bertenaga di akhir bar untuk membangun emosi reff.',
+            steps: [
+              { beat: '1', type: 'down', label: '↓', hint: 'Bass penuh' },
+              { beat: '&', type: 'rest', label: '·', hint: 'Tahan' },
+              { beat: '2', type: 'down', label: '↓', hint: 'Aksen' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Ringan' },
+              { beat: '3', type: 'rest', label: '·', hint: 'Ayun' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Senar bawah' },
+              { beat: '4', type: 'down', label: '↓', hint: 'Mantap' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Jembatan' }
+            ]
+          },
+          {
+            name: 'Pola Verse (Petikan Balada)',
+            description: 'Petik senar bass (ibu jari) diikuti senar 3-2-1 secara berurutan agar terdengar intim.',
+            steps: [
+              { beat: '1', type: 'pluck', stringIdx: 0, label: 'P', hint: 'Bass' },
+              { beat: '&', type: 'pluck', stringIdx: 3, label: '3', hint: 'Senar G' },
+              { beat: '2', type: 'pluck', stringIdx: 4, label: '2', hint: 'Senar B' },
+              { beat: '&', type: 'pluck', stringIdx: 3, label: '3', hint: 'Senar G' },
+              { beat: '3', type: 'pluck', stringIdx: 5, label: '1', hint: 'Senar e' },
+              { beat: '&', type: 'pluck', stringIdx: 4, label: '2', hint: 'Senar B' },
+              { beat: '4', type: 'pluck', stringIdx: 3, label: '3', hint: 'Senar G' },
+              { beat: '&', type: 'rest', label: '·', hint: 'Ganti kord' }
+            ]
+          }
+        ],
+        sections: [
+          {
+            name: 'Intro',
+            lines: [
+              '[Fmaj7]   [C/E]   [Dm]   [Bb]   [C]'
+            ]
+          },
+          {
+            name: 'Verse 1',
+            lines: [
+              'Perja[F]lanan membawamu',
+              'Berte[C/E]mu denganku',
+              'Ku te[Dm]mui kamu, ku te[Bb]mui kamu',
+              'Seper[Gm]ti yang ku kira, [C]kau baik saja'
+            ]
+          },
+          {
+            name: 'Pre-Chorus',
+            lines: [
+              'Ku ki[Bb]ra kita akan bersama',
+              'Begitu [Am]banyak yang sama',
+              'Latarmu [Gm]dan latarku [C]bertemu'
+            ]
+          },
+          {
+            name: 'Chorus (Reff)',
+            lines: [
+              'Kukira [F]kita akan bersama',
+              'Begitu [C/E]banyak yang sama',
+              'Latarmu [Dm]dan latarku',
+              'Kukira [Bb]takkan ada kendala',
+              'Kukira [Gm]ini kan mudah',
+              'Kau aku [C]jadi kita'
+            ]
+          }
+        ],
+        tips: [
+          {
+            title: 'Transisi F ke C/E yang Halus',
+            content: 'Saat berpindah dari F ke C/E, biarkan senar 6 lepas (E) berbunyi sebagai nada bass penghubung turun menuju D pada kord Dm.'
+          },
+          {
+            title: 'Alternatif Tanpa Kord Palang (Barre)',
+            content: 'Jika kord Bb dan F penuh terasa berat, pasang Capo di fret ke-3 lalu mainkan bentuk kord D - A/C# - Bm - G - Em - A.'
+          },
+          {
+            title: 'Dinamika Lagu',
+            content: 'Mulai Verse 1 dengan petikan halus, masuk Pre-Chorus dengan genjrengan pelan (palm mute), lalu lepas penuh saat Chorus.'
+          }
+        ]
+      },
+      {
+        id: 'sheila-dan',
+        title: 'Dan',
+        artist: 'Sheila on 7',
+        key: 'A Mayor',
+        bpm: 112,
+        timeSignature: '4/4',
+        capo: 'Tanpa Capo',
+        difficulty: 'Pemula',
+        summary: 'Lagu wajib gitaris Indonesia sepanjang masa! Progresi kord berulang yang sangat ramah pemula dengan ritme genjrengan akustik ceria namun menyentuh.',
+        chords: ['A', 'C#m', 'Bm', 'E', 'D'],
+        mainProgression: ['A', 'C#m', 'Bm', 'E'],
+        patterns: [
+          {
+            name: 'Pola Genjrengan Khas Sheila on 7',
+            description: 'Pola D - D - U - U - D - U dengan ayunan tangan kanan yang rileks dan konsisten.',
+            steps: [
+              { beat: '1', type: 'down', label: '↓', hint: 'Mantap' },
+              { beat: '&', type: 'rest', label: '·', hint: 'Ayun atas' },
+              { beat: '2', type: 'down', label: '↓', hint: 'Aksen' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Ringan' },
+              { beat: '3', type: 'rest', label: '·', hint: 'Ayun bawah' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Ringan' },
+              { beat: '4', type: 'down', label: '↓', hint: 'Aksen' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Transisi' }
+            ]
+          }
+        ],
+        sections: [
+          {
+            name: 'Intro',
+            lines: [
+              '[A]   [C#m]   [Bm]   [E] (2x)'
+            ]
+          },
+          {
+            name: 'Verse 1',
+            lines: [
+              '[A]Dan... [C#m]bila esok datang [Bm]kembali',
+              'Seperti [E]sedia kala di [A]mana kau bisa bercan[C#m]da',
+              'Dan... [Bm]perlahan kaupun lupakan [E]aku',
+              'Mimpi bu[A]rukmu di mana tlah ku [C#m]tancapkan duri ta[Bm]jam',
+              'Kaupun me[E]nangis, menangis sa[A]dilah'
+            ]
+          },
+          {
+            name: 'Chorus (Reff)',
+            lines: [
+              '[D]Lupakanlah [E]saja diriku',
+              '[C#m]Bila itu bi[F#m]sa membuatmu',
+              '[Bm]Kembali ber[E]sinar dan berpijar',
+              '[A]Seperti dulu kala',
+              '[D]Caci maki [E]saja diriku',
+              '[C#m]Bila itu bi[F#m]sa membuatmu',
+              '[Bm]Kembali ber[E]sinar dan berpijar',
+              '[A]Seperti dulu kala'
+            ]
+          }
+        ],
+        tips: [
+          {
+            title: 'Trik Kord Palang C#m & Bm',
+            content: 'Pastikan jari telunjuk menekan senar 5 hingga senar 1 dengan sisi samping jari (bukan bagian daging yang empuk) agar tidak buzzing.'
+          },
+          {
+            title: 'Riff Intro Melodi',
+            content: 'Pada intro, sambil menahan kord A, mainkan variasi jari kelingking di senar 2 fret 3 (Asus4) lalu lepas ke fret 2 untuk ciri khas Eross Candra.'
+          }
+        ]
+      },
+      {
+        id: 'ed-sheeran-perfect',
+        title: 'Perfect',
+        artist: 'Ed Sheeran',
+        key: 'Ab Mayor (Capo 1 main G)',
+        bpm: 95,
+        timeSignature: '6/8',
+        capo: 'Capo Fret 1',
+        difficulty: 'Pemula',
+        summary: 'Lagu romantis berbirama 6/8 (ketukan waltz lambat: 1-2-3 4-5-6). Menggunakan 4 kord dasar G - Em - C - D dengan Capo di fret pertama.',
+        chords: ['G', 'Em', 'C', 'D', 'Dsus4'],
+        mainProgression: ['G', 'Em', 'C', 'D'],
+        patterns: [
+          {
+            name: 'Pola 6/8 Waltz Akustik',
+            description: 'Hitung 1-2-3-4-5-6. Tekankan ketukan ke-1 (Bass) dan ketukan ke-4 (Genjreng penuh).',
+            steps: [
+              { beat: '1', type: 'down', label: '↓', hint: 'Bass kuat' },
+              { beat: '2', type: 'down', label: '↓', hint: 'Pelan' },
+              { beat: '3', type: 'up', label: '↑', hint: 'Halus' },
+              { beat: '4', type: 'down', label: '↓', hint: 'Aksen utama' },
+              { beat: '5', type: 'down', label: '↓', hint: 'Pelan' },
+              { beat: '6', type: 'up', label: '↑', hint: 'Transisi' }
+            ]
+          }
+        ],
+        sections: [
+          {
+            name: 'Verse 1 (Capo Fret 1)',
+            lines: [
+              'I found a [G]love for [Em]me',
+              'Darling, just [C]dive right in and follow my [D]lead',
+              'Well, I found a [G]girl, beautiful and [Em]sweet',
+              'Oh, I never [C]knew you were the someone waiting for [D]me'
+            ]
+          },
+          {
+            name: 'Pre-Chorus',
+            lines: [
+              '\'Cause we were just kids when we [G]fell in love',
+              'Not knowing [Em]what it was',
+              'I will not [C]give you up this [G]ti-[D]me',
+              'But darling, just [G]kiss me slow, your heart is [Em]all I own',
+              'And in your [C]eyes, you\'re holding [D]mine'
+            ]
+          },
+          {
+            name: 'Chorus',
+            lines: [
+              'Baby, [Em]I\'m [C]dancing in the [G]dark with [D]you between my [Em]arms',
+              '[C]Barefoot on the [G]grass, [D]listening to our [Em]favorite song',
+              'When you [C]said you looked a [G]mess, I whispered [D]underneath my [Em]breath',
+              'But you [C]heard it, darling, [G]you look [D]perfect to[G]night'
+            ]
+          }
+        ],
+        tips: [
+          {
+            title: 'Jaga Jari Manis di Senar 2 Fret 3',
+            content: 'Saat berpindah antara G, Em7, Cadd9, dan D, biarkan jari manis tetap menempel di senar 2 fret 3 sebagai poros (pivot finger) agar transisi super cepat.'
+          },
+          {
+            title: 'Nuansa Ketukan 6/8',
+            content: 'Jangan terburu-buru seperti 4/4. Rasakan ayunan 3 ketuk per setengah bar (ONE-two-three, FOUR-five-six).'
+          }
+        ]
+      },
+      {
+        id: 'andra-sempurna',
+        title: 'Sempurna',
+        artist: 'Andra and The Backbone',
+        key: 'E Mayor',
+        bpm: 84,
+        timeSignature: '4/4',
+        capo: 'Tanpa Capo',
+        difficulty: 'Menengah',
+        summary: 'Ikon gitar akustik Indonesia dengan petikan arpeggio pembuka yang legendaris dan bagian reff yang megah.',
+        chords: ['E', 'C#m', 'A', 'B', 'F#m', 'G#m'],
+        mainProgression: ['E', 'C#m', 'A', 'B'],
+        patterns: [
+          {
+            name: 'Petikan Arpeggio Khas Intro/Verse',
+            description: 'Petik Bass lalu senar 3-2-3-1-3-2-3 secara mengalir tanpa terputus.',
+            steps: [
+              { beat: '1', type: 'pluck', stringIdx: 0, label: 'P', hint: 'Bass' },
+              { beat: '&', type: 'pluck', stringIdx: 3, label: '3', hint: 'Senar G' },
+              { beat: '2', type: 'pluck', stringIdx: 4, label: '2', hint: 'Senar B' },
+              { beat: '&', type: 'pluck', stringIdx: 3, label: '3', hint: 'Senar G' },
+              { beat: '3', type: 'pluck', stringIdx: 5, label: '1', hint: 'Senar e' },
+              { beat: '&', type: 'pluck', stringIdx: 3, label: '3', hint: 'Senar G' },
+              { beat: '4', type: 'pluck', stringIdx: 4, label: '2', hint: 'Senar B' },
+              { beat: '&', type: 'pluck', stringIdx: 3, label: '3', hint: 'Senar G' }
+            ]
+          },
+          {
+            name: 'Genjrengan Reff Megah',
+            description: 'Gunakan pick/kuku dengan genjrengan penuh saat masuk bagian "Janganlah kau tinggalkan diriku".',
+            steps: [
+              { beat: '1', type: 'down', label: '↓', hint: 'Kuat' },
+              { beat: '&', type: 'down', label: '↓', hint: 'Penuh' },
+              { beat: '2', type: 'up', label: '↑', hint: 'Ringan' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Ringan' },
+              { beat: '3', type: 'down', label: '↓', hint: 'Aksen' },
+              { beat: '&', type: 'down', label: '↓', hint: 'Mantap' },
+              { beat: '4', type: 'down', label: '↓', hint: 'Aksen' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Transisi' }
+            ]
+          }
+        ],
+        sections: [
+          {
+            name: 'Verse 1 (Petikan)',
+            lines: [
+              '[E]Kau begitu sempurna',
+              '[C#m]Dimataku kau begitu indah',
+              '[A]Kau membuat diriku akan s\'lalu [B]memujamu',
+              '[E]Di setiap langkahku',
+              '[C#m]Kukan s\'lalu memikirkan dirimu',
+              '[A]Tak bisa kubayangkan hidupku [B]tanpa cintamu'
+            ]
+          },
+          {
+            name: 'Chorus (Genjrengan Penuh)',
+            lines: [
+              '[E]Janganlah kau tinggalkan diri[G#m]ku',
+              'Takkan mampu menghadapi se[C#m]mua',
+              'Hanya bersamamu ku akan bi[A]sa [B]',
+              '[E]Kau adalah darah[G#m]ku',
+              'Kau adalah jantung[C#m]ku',
+              'Kau adalah hidup[A]ku lengkapi diri[B]ku',
+              'Oh sayangku kau begitu [E]sempurna'
+            ]
+          }
+        ],
+        tips: [
+          {
+            title: 'Open String pada E & A',
+            content: 'Pada bagian petikan E dan A, biarkan senar 1 (e) dan senar 2 (B) berbunyi lepas (open) untuk menghasilkan efek resonansi lebar khas lagu aslinya.'
+          },
+          {
+            title: 'Jembatan Emosi ke Reff',
+            content: 'Pada kord B sebelum masuk Reff, lakukan satu kali genjrengan turun yang ditahan (crescendo) sebagai aba-aba masuk ketukan penuh.'
+          }
+        ]
+      },
+      {
+        id: 'raim-komang',
+        title: 'Komang',
+        artist: 'Raim Laode',
+        key: 'G Mayor',
+        bpm: 74,
+        timeSignature: '4/4',
+        capo: 'Tanpa Capo',
+        difficulty: 'Pemula',
+        summary: 'Lagu folk-pop akustik yang sangat jujur dan hangat. Menggunakan kord terbuka (open chords) G, D/F#, Em, C, dan Am yang sangat nyaman dipetik maupun digenjreng.',
+        chords: ['G', 'D/F#', 'Em', 'D', 'C', 'Am'],
+        mainProgression: ['G', 'D/F#', 'Em', 'C'],
+        patterns: [
+          {
+            name: 'Pola Folk Akustik Santai',
+            description: 'Genjrengan lembut dengan sentuhan mute ringan di ketukan ke-2 dan ke-4.',
+            steps: [
+              { beat: '1', type: 'down', label: '↓', hint: 'Bass hangat' },
+              { beat: '&', type: 'rest', label: '·', hint: 'Tahan' },
+              { beat: '2', type: 'down', label: '↓', hint: 'Lembut' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Senar tipis' },
+              { beat: '3', type: 'rest', label: '·', hint: 'Ayun' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Ringan' },
+              { beat: '4', type: 'down', label: '↓', hint: 'Lembut' },
+              { beat: '&', type: 'up', label: '↑', hint: 'Transisi' }
+            ]
+          }
+        ],
+        sections: [
+          {
+            name: 'Verse 1',
+            lines: [
+              '[G]Dari kejauhan tergambar [D/F#]cerita tentang kita',
+              '[Em]Terpisah jarak dan [D]waktu',
+              '[C]Ingin kuungkapkan rindu [G]lewat kata indah',
+              '[Am]Tak cukup untuk diri[D]mu'
+            ]
+          },
+          {
+            name: 'Chorus (Reff)',
+            lines: [
+              'Sebab kau terlalu [G]indah dari sekedar ka[D/F#]ta',
+              'Dunia berhenti se[Em]jenak menikmati indah[D]mu',
+              'Dan apabila tak [C]bersamamu',
+              'Ku pastikan [G]kujalani dunia',
+              'Tak seindah [Am]kemarin',
+              'Sederhana tertawa[D]mu sudah cukup'
+            ]
+          }
+        ],
+        tips: [
+          {
+            title: 'Cara Memegang Kord D/F#',
+            content: 'Pegang kord D biasa, lalu gunakan ibu jari tangan kiri (atau jari telunjuk) untuk menekan senar 6 fret ke-2 (nada F#). Ini menciptakan garis bass turun G -> F# -> E.'
+          },
+          {
+            title: 'Tempo Santai & Ekspresif',
+            content: 'Jangan terburu-buru. Beri jeda sejenak sebelum masuk kata "Sebab kau terlalu indah" di bagian Reff.'
+          }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 4. STATE APLIKASI & TRANSPOSE HELPER
+     * ============================================================================
+     */
+    const NOTE_SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const FLAT_TO_SHARP = { 'Db': 'C#', 'Eb': 'D#', 'Gb': 'F#', 'Ab': 'G#', 'Bb': 'A#' };
+
+    let appState = {
+      currentSong: PRESET_SONGS[0],
+      transposeSteps: 0,
+      selectedPatternIdx: 0,
+      isStrumming: false,
+      strumTimer: null,
+      currentStrumStep: -1,
+      bpm: PRESET_SONGS[0].bpm,
+      isAutoScrolling: false,
+      scrollTimer: null,
+      isPlayingProgression: false,
+      progTimer: null
+    };
+
+    function transposeChordName(chord, semitones) {
+      if (semitones === 0 || !chord) return chord;
+      // Tangani slash chord seperti D/F# atau C/E
+      if (chord.includes('/')) {
+        const [main, bass] = chord.split('/');
+        return `${transposeChordName(main, semitones)}/${transposeChordName(bass, semitones)}`;
+      }
+      const match = chord.match(/^([A-G][#b]?)(.*)$/);
+      if (!match) return chord;
+      let [, root, suffix] = match;
+      if (FLAT_TO_SHARP[root]) root = FLAT_TO_SHARP[root];
+      const idx = NOTE_SHARPS.indexOf(root);
+      if (idx === -1) return chord;
+      const newIdx = (idx + semitones + 120) % 12;
+      return NOTE_SHARPS[newIdx] + suffix;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+        : type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100'
+        : 'bg-stone-900/95 border-amber-500/40 text-stone-100';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
+      toast.innerHTML = `<span>${message}</span><button class="text-stone-400 hover:text-white font-bold">✕</button>`;
+      toast.querySelector('button').onclick = () => toast.remove();
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    /**
+     * ============================================================================
+     * 5. RENDER DIAGRAM KORD SVG INTERAKTIF
+     * ============================================================================
+     */
+    function createChordDiagramSVG(chordName, chordInfo) {
+      const { frets, fingers, baseFret = 1, barre } = chordInfo;
+      const width = 130;
+      const height = 148;
+      const startX = 24;
+      const startY = 28;
+      const stringSpacing = 17;
+      const fretSpacing = 22;
+      const numFrets = 4;
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" class="w-full max-w-[130px] h-auto mx-auto select-none">`;
+
+      // Nut (garis atas tebal jika baseFret === 1) atau indikator nomor fret
+      if (baseFret === 1) {
+        svg += `<rect x="${startX}" y="${startY - 3}" width="${stringSpacing * 5}" height="4.5" rx="1" fill="#d6d3d1" />`;
+      } else {
+        svg += `<text x="${startX - 8}" y="${startY + 15}" fill="#fbbf24" font-size="10" font-family="JetBrains Mono, monospace" font-weight="bold" text-anchor="end">${baseFret}fr</text>`;
+      }
+
+      // Garis Fret Horizontal
+      for (let f = 0; f <= numFrets; f++) {
+        const y = startY + f * fretSpacing;
+        svg += `<line x1="${startX}" y1="${y}" x2="${startX + stringSpacing * 5}" y2="${y}" stroke="#57534e" stroke-width="${f === 0 ? 1.5 : 1}" />`;
+      }
+
+      // Garis Senar Vertikal (Senar 6 tebal -> Senar 1 tipis)
+      for (let s = 0; s < 6; s++) {
+        const x = startX + s * stringSpacing;
+        const strokeW = 2.1 - s * 0.22;
+        svg += `<line x1="${x}" y1="${startY}" x2="${x}" y2="${startY + numFrets * fretSpacing}" stroke="#a8a29e" stroke-width="${strokeW.toFixed(2)}" />`;
+      }
+
+      // Barre indicator jika ada
+      if (barre) {
+        const relFret = barre - baseFret + 1;
+        if (relFret >= 1 && relFret <= numFrets) {
+          const firstStr = frets.findIndex(f => f === barre);
+          const lastStr = 5 - [...frets].reverse().findIndex(f => f === barre);
+          if (firstStr !== -1 && lastStr > firstStr) {
+            const bx = startX + firstStr * stringSpacing;
+            const bw = (lastStr - firstStr) * stringSpacing;
+            const by = startY + (relFret - 0.5) * fretSpacing;
+            svg += `<rect x="${bx - 6}" y="${by - 6}" width="${bw + 12}" height="12" rx="6" fill="#d97706" opacity="0.85" />`;
+          }
+        }
+      }
+
+      // Titik Jari, Open (O), dan Mute (X)
+      frets.forEach((fret, sIdx) => {
+        const x = startX + sIdx * stringSpacing;
+        if (fret === -1 || fret === null) {
+          svg += `<text x="${x}" y="${startY - 9}" fill="#f87171" font-size="11" font-family="JetBrains Mono, monospace" font-weight="bold" text-anchor="middle">×</text>`;
+        } else if (fret === 0) {
+          svg += `<circle cx="${x}" cy="${startY - 12}" r="4" fill="none" stroke="#34d399" stroke-width="1.6" />`;
+        } else {
+          const relFret = fret - baseFret + 1;
+          if (relFret >= 1 && relFret <= numFrets) {
+            const y = startY + (relFret - 0.5) * fretSpacing;
+            svg += `<circle cx="${x}" cy="${y}" r="7.2" fill="#f59e0b" stroke="#1c1917" stroke-width="1" />`;
+            const fingerNum = fingers && fingers[sIdx] ? fingers[sIdx] : '';
+            if (fingerNum) {
+              svg += `<text x="${x}" y="${y + 3.5}" fill="#141210" font-size="9.5" font-family="Inter, sans-serif" font-weight="800" text-anchor="middle">${fingerNum}</text>`;
+            }
+          }
+        }
+      });
+
+      // Label Nama Nada Senar Bawah (E A D G B e)
+      const strNames = ['E', 'A', 'D', 'G', 'B', 'e'];
+      strNames.forEach((name, sIdx) => {
+        const x = startX + sIdx * stringSpacing;
+        svg += `<text x="${x}" y="${startY + numFrets * fretSpacing + 14}" fill="#78716c" font-size="9" font-family="JetBrains Mono, monospace" text-anchor="middle">${name}</text>`;
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    /**
+     * ============================================================================
+     * 6. RENDER UI UTAMA
+     * ============================================================================
+     */
+    function renderSongBreakdown() {
+      const song = appState.currentSong;
+      const steps = appState.transposeSteps;
+
+      // Hentikan pemutaran aktif saat ganti lagu
+      stopStrumSimulator();
+      stopProgressionLoop();
+
+      // 1. Metadata Lagu
+      document.getElementById('song-title').textContent = song.title;
+      document.getElementById('song-artist').textContent = song.artist;
+      document.getElementById('song-summary').textContent = song.summary || '';
+      document.getElementById('song-source-badge').textContent = song.isAI ? '• Bedah AI Cerdas' : '• Studio Kurasi';
+
+      const displayKey = steps === 0 ? song.key : `${transposeChordName(song.key.split(' ')[0], steps)} (Transpose ${steps > 0 ? '+' + steps : steps})`;
+      document.getElementById('meta-key').textContent = displayKey;
+      document.getElementById('meta-bpm').textContent = `${song.bpm} BPM`;
+      document.getElementById('meta-time').textContent = song.timeSignature || '4/4';
+      document.getElementById('meta-capo').textContent = song.capo || 'Tanpa Capo';
+      document.getElementById('meta-difficulty').textContent = song.difficulty || 'Menengah';
+
+      // Update slider BPM
+      appState.bpm = song.bpm || 80;
+      document.getElementById('bpm-slider').value = appState.bpm;
+      document.getElementById('bpm-display').textContent = `${appState.bpm} BPM`;
+
+      // Transpose badge
+      const tBadge = document.getElementById('transpose-badge');
+      tBadge.textContent = steps === 0 ? 'Nada Asli' : (steps > 0 ? `+${steps} Semitone` : `${steps} Semitone`);
+
+      // 2. Render Daftar Kord (Chord Library)
+      const transposedChords = song.chords.map(c => transposeChordName(c, steps));
+      const uniqueChords = [...new Set(transposedChords)];
+      const grid = document.getElementById('chord-diagrams-grid');
+      grid.innerHTML = '';
+
+      uniqueChords.forEach((chordName) => {
+        const chordData = (song.customChords && song.customChords[chordName]) || getChordData(chordName);
+        const card = document.createElement('div');
+        card.id = `chord-card-${chordName.replace(/[^a-zA-Z0-9]/g, '_')}`;
+        card.className = 'group rounded-xl bg-stone-950/85 hover:bg-stone-950 border border-stone-800 hover:border-amber-500/60 p-3 flex flex-col items-center justify-between cursor-pointer transition shadow-md';
+
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between mb-1">
+            <span class="text-base sm:text-lg font-mono font-extrabold text-amber-400 group-hover:text-amber-300">${chordName}</span>
+            <button type="button" title="Dengarkan Kord ${chordName}" class="w-7 h-7 rounded-lg bg-amber-500/15 group-hover:bg-amber-500 text-amber-400 group-hover:text-stone-950 flex items-center justify-center transition">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+            </button>
+          </div>
+          ${createChordDiagramSVG(chordName, chordData)}
+          <span class="text-[10px] text-stone-500 group-hover:text-stone-300 mt-1">Klik untuk petik</span>
+        `;
+
+        card.onclick = () => {
+          synth.playChord(chordData.frets, 'down', 0.045, 2.2, 0.25);
+          card.classList.remove('chord-active-pulse');
+          void card.offsetWidth;
+          card.classList.add('chord-active-pulse');
+        };
+
+        grid.appendChild(card);
+      });
+
+      // Isi dropdown kord di simulator iringan
+      const previewSelect = document.getElementById('preview-chord-select');
+      previewSelect.innerHTML = uniqueChords.map(c => `<option value="${c}">Kord: ${c}</option>`).join('');
+
+      // 3. Render Pola Iringan
+      appState.selectedPatternIdx = 0;
+      renderStrummingSection();
+
+      // 4. Render Lirik & Kord Interaktif
+      renderChordSheet();
+
+      // 5. Render Tips & Trik + Progresi Utama
+      renderTipsAndProgression(uniqueChords);
+    }
+
+    function renderStrummingSection() {
+      const song = appState.currentSong;
+      const patterns = song.patterns && song.patterns.length ? song.patterns : PRESET_SONGS[0].patterns;
+      const activePattern = patterns[appState.selectedPatternIdx] || patterns[0];
+
+      document.getElementById('strum-description').textContent = activePattern.description;
+
+      // Render Tabs jika ada lebih dari 1 pola
+      const tabsEl = document.getElementById('pattern-tabs');
+      tabsEl.innerHTML = patterns.map((p, idx) => `
+        <button
+          type="button"
+          onclick="selectPattern(${idx})"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+            idx === appState.selectedPatternIdx
+              ? 'bg-amber-500/20 border-amber-500 text-amber-300'
+              : 'bg-stone-950 border-stone-800 text-stone-400 hover:text-stone-200'
+          }"
+        >
+          ${p.name}
+        </button>
+      `).join('');
+
+      // Render Kotak Ketukan
+      const visGrid = document.getElementById('strum-visualizer-grid');
+      const colsClass = activePattern.steps.length === 6 ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-4 sm:grid-cols-8';
+      visGrid.className = `grid ${colsClass} gap-2.5 sm:gap-3`;
+
+      visGrid.innerHTML = activePattern.steps.map((step, idx) => {
+        let badgeColor = 'text-stone-500';
+        if (step.type === 'down') badgeColor = 'text-amber-400';
+        if (step.type === 'up') badgeColor = 'text-sky-400';
+        if (step.type === 'mute') badgeColor = 'text-rose-400';
+        if (step.type === 'pluck') badgeColor = 'text-emerald-400';
+
+        return `
+          <div id="strum-step-${idx}" class="rounded-xl bg-stone-950/90 border border-stone-800 p-3 flex flex-col items-center justify-center text-center transition-all duration-150">
+            <span class="text-[11px] font-mono font-bold text-stone-400 mb-1">${step.beat}</span>
+            <span class="text-2xl sm:text-3xl font-mono font-extrabold ${badgeColor} my-0.5">${step.label}</span>
+            <span class="text-[10px] text-stone-500 mt-1 line-clamp-1">${step.hint || ''}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectPattern = function(idx) {
+      stopStrumSimulator();
+      appState.selectedPatternIdx = idx;
+      renderStrummingSection();
+    };
+
+    function renderChordSheet() {
+      const song = appState.currentSong;
+      const steps = appState.transposeSteps;
+      const container = document.getElementById('chord-sheet-container');
+      container.innerHTML = '';
+
+      song.sections.forEach((sec) => {
+        const secDiv = document.createElement('div');
+        secDiv.className = 'rounded-xl bg-stone-950/65 border border-stone-800/80 p-4 sm:p-5';
+
+        let linesHtml = sec.lines.map((line) => {
+          // Ganti semua token [Kord] menjadi tombol interaktif yang sudah di-transpose
+          const formatted = line.replace(/\[([^\]]+)\]/g, (_, rawChord) => {
+            const transposed = transposeChordName(rawChord, steps);
+            return `<span class="chord-token mx-0.5" data-chord="${transposed}" title="Klik untuk bunyikan kord ${transposed}">${transposed}</span>`;
+          });
+          return `<div class="lyric-line-wrapper text-sm sm:text-base text-stone-200 font-normal">${formatted}</div>`;
+        }).join('');
+
+        secDiv.innerHTML = `
+          <div class="inline-block px-2.5 py-0.5 rounded-md bg-stone-800 text-amber-400 font-mono text-xs font-bold uppercase tracking-wider mb-3">
+            ${sec.name}
+          </div>
+          <div class="space-y-2">${linesHtml}</div>
+        `;
+        container.appendChild(secDiv);
+      });
+
+      // Event klik pada setiap token kord di dalam lirik
+      container.querySelectorAll('.chord-token').forEach((el) => {
+        el.addEventListener('click', () => {
+          const chordName = el.getAttribute('data-chord');
+          const songCustom = appState.currentSong.customChords;
+          const chordData = (songCustom && songCustom[chordName]) || getChordData(chordName);
+          synth.playChord(chordData.frets, 'down', 0.04, 2.0, 0.25);
+
+          // Highlight kartu diagram kord yang bersangkutan
+          const cardId = `chord-card-${chordName.replace(/[^a-zA-Z0-9]/g, '_')}`;
+          const targetCard = document.getElementById(cardId);
+          if (targetCard) {
+            targetCard.classList.remove('chord-active-pulse');
+            void targetCard.offsetWidth;
+            targetCard.classList.add('chord-active-pulse');
+          }
+        });
+      });
+    }
+
+    function renderTipsAndProgression(uniqueChords) {
+      const song = appState.currentSong;
+      const steps = appState.transposeSteps;
+
+      // Render Tips
+      const tipsContainer = document.getElementById('tips-container');
+      const tips = song.tips && song.tips.length ? song.tips : [
+        { title: 'Latih Perpindahan Kord Pelan', content: 'Latih perpindahan antar kord menggunakan metronom lambat (60 BPM) sebelum mengikuti tempo asli lagu.' }
+      ];
+
+      tipsContainer.innerHTML = tips.map((t, idx) => `
+        <div class="rounded-xl bg-stone-950/75 border border-stone-800/90 p-3.5">
+          <h4 class="text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 text-[11px] flex items-center justify-center shrink-0">${idx + 1}</span>
+            ${t.title}
+          </h4>
+          <p class="text-xs text-stone-400 mt-1.5 leading-relaxed">${t.content}</p>
+        </div>
+      `).join('');
+
+      // Render Progresi Utama
+      const progRaw = song.mainProgression && song.mainProgression.length ? song.mainProgression : uniqueChords.slice(0, 4);
+      const progTransposed = progRaw.map(c => transposeChordName(c, steps));
+      const pillsContainer = document.getElementById('progression-pills');
+
+      pillsContainer.innerHTML = progTransposed.map((c, idx) => `
+        <span id="prog-pill-${idx}" data-chord="${c}" class="prog-pill px-3 py-1.5 rounded-lg bg-stone-950 border border-stone-700 text-amber-400 font-mono text-xs sm:text-sm font-bold transition">
+          ${c}
+        </span>
+        ${idx < progTransposed.length - 1 ? '<span class="text-stone-600 text-xs">→</span>' : ''}
+      `).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 7. SIMULATOR POLA IRINGAN & PROGRESI KORD (WEB AUDIO)
+     * ============================================================================
+     */
+    function startStrumSimulator() {
+      stopProgressionLoop();
+      const song = appState.currentSong;
+      const patterns = song.patterns && song.patterns.length ? song.patterns : PRESET_SONGS[0].patterns;
+      const pattern = patterns[appState.selectedPatternIdx] || patterns[0];
+      const steps = pattern.steps;
+
+      appState.isStrumming = true;
+      appState.currentStrumStep = -1;
+
+      const btn = document.getElementById('btn-play-strum');
+      btn.classList.remove('bg-amber-500', 'hover:bg-amber-400', 'text-stone-950');
+      btn.classList.add('bg-rose-600', 'hover:bg-rose-500', 'text-white');
+      document.getElementById('label-play-strum').textContent = 'Hentikan Pola';
+      document.getElementById('icon-play-strum').innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
+
+      const tick = () => {
+        if (!appState.isStrumming) return;
+        appState.currentStrumStep = (appState.currentStrumStep + 1) % steps.length;
+        const stepIdx = appState.currentStrumStep;
+        const step = steps[stepIdx];
+
+        // Visual highlight
+        steps.forEach((_, i) => {
+          const el = document.getElementById(`strum-step-${i}`);
+          if (el) el.classList.toggle('strum-step-active', i === stepIdx);
+        });
+
+        // Audio synthesis
+        const selectedChord = document.getElementById('preview-chord-select').value;
+        const chordData = getChordData(selectedChord);
+
+        if (step.type === 'down') {
+          synth.playChord(chordData.frets, 'down', 0.032, 1.3, 0.22);
+        } else if (step.type === 'up') {
+          synth.playChord(chordData.frets, 'up', 0.025, 1.0, 0.18);
+        } else if (step.type === 'mute') {
+          synth.playPercussiveMute();
+        } else if (step.type === 'pluck') {
+          const sIdx = step.stringIdx !== undefined ? step.stringIdx : 0;
+          // Cari senar bass valid jika stringIdx === 0
+          let targetStr = sIdx;
+          if (sIdx === 0) {
+            const firstValid = chordData.frets.findIndex(f => f !== -1 && f !== null);
+            targetStr = firstValid !== -1 ? firstValid : 0;
+          }
+          const fret = chordData.frets[targetStr] >= 0 ? chordData.frets[targetStr] : 0;
+          synth.pluckString(targetStr, fret, 0, 1.4, 0.25);
+        } else {
+          synth.playClick(stepIdx === 0);
+        }
+
+        // Hitung interval (1 ketuk = 60000 / bpm ms, eighth note = setengahnya)
+        const intervalMs = (60000 / appState.bpm) / 2;
+        appState.strumTimer = setTimeout(tick, intervalMs);
+      };
+
+      tick();
+    }
+
+    function stopStrumSimulator() {
+      appState.isStrumming = false;
+      if (appState.strumTimer) {
+        clearTimeout(appState.strumTimer);
+        appState.strumTimer = null;
+      }
+      document.querySelectorAll('[id^="strum-step-"]').forEach(el => el.classList.remove('strum-step-active'));
+
+      const btn = document.getElementById('btn-play-strum');
+      if (btn) {
+        btn.classList.add('bg-amber-500', 'hover:bg-amber-400', 'text-stone-950');
+        btn.classList.remove('bg-rose-600', 'hover:bg-rose-500', 'text-white');
+        document.getElementById('label-play-strum').textContent = 'Putar Pola Iringan';
+        document.getElementById('icon-play-strum').innerHTML = '<path d="M8 5v14l11-7z"/>';
+      }
+    }
+
+    // Putar Progresi Kord Berulang
+    function toggleProgressionLoop() {
+      if (appState.isPlayingProgression) {
+        stopProgressionLoop();
+        return;
+      }
+      stopStrumSimulator();
+      const pills = Array.from(document.querySelectorAll('.prog-pill'));
+      if (!pills.length) return;
+
+      appState.isPlayingProgression = true;
+      document.getElementById('label-play-prog').textContent = 'Hentikan Progresi';
+      let idx = 0;
+
+      const playNext = () => {
+        if (!appState.isPlayingProgression) return;
+        pills.forEach((p, i) => {
+          if (i === idx) {
+            p.classList.add('bg-amber-500', 'text-stone-950', 'border-amber-300', 'scale-105');
+            p.classList.remove('bg-stone-950', 'text-amber-400');
+          } else {
+            p.classList.remove('bg-amber-500', 'text-stone-950', 'border-amber-300', 'scale-105');
+            p.classList.add('bg-stone-950', 'text-amber-400');
+          }
+        });
+
+        const chordName = pills[idx].getAttribute('data-chord');
+        const chordData = getChordData(chordName);
+        synth.playChord(chordData.frets, 'down', 0.038, 1.8, 0.24);
+
+        idx = (idx + 1) % pills.length;
+        // 1 bar = 4 ketuk
+        const barDuration = (60000 / appState.bpm) * 4;
+        appState.progTimer = setTimeout(playNext, Math.min(Math.max(barDuration, 1400), 3200));
+      };
+
+      playNext();
+    }
+
+    function stopProgressionLoop() {
+      appState.isPlayingProgression = false;
+      if (appState.progTimer) {
+        clearTimeout(appState.progTimer);
+        appState.progTimer = null;
+      }
+      document.querySelectorAll('.prog-pill').forEach(p => {
+        p.classList.remove('bg-amber-500', 'text-stone-950', 'border-amber-300', 'scale-105');
+        p.classList.add('bg-stone-950', 'text-amber-400');
+      });
+      const lbl = document.getElementById('label-play-prog');
+      if (lbl) lbl.textContent = 'Putar Progresi Kord';
+    }
+
+    /**
+     * ============================================================================
+     * 8. INTEGRASI GEMINI API UNTUK MEMBEDAH LAGU BEBAS + FALLBACK CERDAS
+     * ============================================================================
+     */
+    async function analyzeSongWithGemini(query) {
+      // Cek dulu apakah ada di preset yang sangat mirip
+      const lowerQ = query.toLowerCase();
+      const matchedPreset = PRESET_SONGS.find(s =>
+        lowerQ.includes(s.title.toLowerCase()) ||
+        (lowerQ.includes(s.artist.toLowerCase()) && lowerQ.includes(s.title.toLowerCase().split(' ')[0]))
+      );
+      if (matchedPreset && lowerQ.length < 35) {
+        appState.currentSong = matchedPreset;
+        appState.transposeSteps = 0;
+        renderSongBreakdown();
+        showToast(`Memuat bedah lagu "${matchedPreset.title} - ${matchedPreset.artist}"`, 'success');
+        return;
+      }
+
+      const loadingEl = document.getElementById('loading-overlay');
+      const contentEl = document.getElementById('breakdown-content');
+      document.getElementById('loading-title').textContent = `Membedah "${query}" dengan AI...`;
+      loadingEl.classList.remove('hidden');
+      contentEl.classList.add('opacity-40', 'pointer-events-none');
+
+      const systemPrompt = `Anda adalah pelatih gitar profesional Indonesia. Bedah lagu yang diminta pengguna menjadi panduan gitar lengkap berbahasa Indonesia.
+Berikan kord gitar yang akurat, mudah dibaca, pola genjrengan/petikan realistis, serta lirik bagian utama lagu (Intro, Verse, Chorus) dengan format kord di dalam kurung siku tepat sebelum suku kata, contoh: "[C]Aku [G]ingin [Am]berjalan".
+Gunakan nama kord gitar standar seperti C, Cm, C#m, D, Dm, D/F#, E, Em, F, Fmaj7, F#m, G, G/B, A, Am, Am7, Bb, Bm.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `Bedah lagu dan cara bermain gitar untuk: ${query}` }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              title: { type: "STRING" },
+              artist: { type: "STRING" },
+              key: { type: "STRING" },
+              bpm: { type: "INTEGER" },
+              timeSignature: { type: "STRING" },
+              capo: { type: "STRING" },
+              difficulty: { type: "STRING" },
+              summary: { type: "STRING" },
+              chords: { type: "ARRAY", items: { type: "STRING" } },
+              mainProgression: { type: "ARRAY", items: { type: "STRING" } },
+              patterns: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    name: { type: "STRING" },
+                    description: { type: "STRING" },
+                    steps: {
+                      type: "ARRAY",
+                      items: {
+                        type: "OBJECT",
+                        properties: {
+                          beat: { type: "STRING" },
+                          type: { type: "STRING", enum: ["down", "up", "mute", "pluck", "rest"] },
+                          label: { type: "STRING" },
+                          hint: { type: "STRING" }
+                        },
+                        required: ["beat", "type", "label", "hint"]
+                      }
+                    }
+                  },
+                  required: ["name", "description", "steps"]
+                }
+              },
+              sections: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    name: { type: "STRING" },
+                    lines: { type: "ARRAY", items: { type: "STRING" } }
+                  },
+                  required: ["name", "lines"]
+                }
+              },
+              tips: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    title: { type: "STRING" },
+                    content: { type: "STRING" }
+                  },
+                  required: ["title", "content"]
+                }
+              }
+            },
+            required: ["title", "artist", "key", "bpm", "timeSignature", "capo", "difficulty", "summary", "chords", "mainProgression", "patterns", "sections", "tips"]
+          }
+        }
+      };
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      // Exponential backoff fetch
+      let resultData = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const rawJson = await response.json();
+          const textPart = rawJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (textPart) {
+            resultData = JSON.parse(textPart);
+            break;
+          }
+        } catch (err) {
+          if (attempt < 2) {
+            await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+          }
+        }
+      }
+
+      loadingEl.classList.add('hidden');
+      contentEl.classList.remove('opacity-40', 'pointer-events-none');
+
+      if (resultData && resultData.title) {
+        resultData.isAI = true;
+        appState.currentSong = resultData;
+        appState.transposeSteps = 0;
+        renderSongBreakdown();
+        showToast(`Berhasil membedah "${resultData.title}"!`, 'success');
+      } else {
+        // Fallback pintar jika offline / API tidak terjangkau
+        const fallbackSong = createSmartFallbackSong(query);
+        appState.currentSong = fallbackSong;
+        appState.transposeSteps = 0;
+        renderSongBreakdown();
+        showToast('Mode Offline: Menampilkan templat bedah aransemen standar untuk lagu ini.', 'info');
+      }
+    }
+
+    function createSmartFallbackSong(query) {
+      const parts = query.split('-');
+      const title = parts[0] ? parts[0].trim() : query;
+      const artist = parts[1] ? parts[1].trim() : 'Aransemen Akustik';
+      return {
+        title,
+        artist,
+        key: 'C Mayor',
+        bpm: 88,
+        timeSignature: '4/4',
+        capo: 'Sesuaikan tinggi vokal',
+        difficulty: 'Pemula',
+        summary: `Templat bedah gitar akustik untuk "${title}". Menggunakan progresi pop universal I - V - vi - IV (C - G - Am - F) yang dapat langsung Anda sesuaikan nadanya memakai tombol Transpose.`,
+        chords: ['C', 'G', 'Am', 'F', 'Dm'],
+        mainProgression: ['C', 'G', 'Am', 'F'],
+        patterns: PRESET_SONGS[0].patterns,
+        sections: [
+          {
+            name: 'Intro / Progresi Utama',
+            lines: [
+              '[C]   [G]   [Am]   [F]'
+            ]
+          },
+          {
+            name: 'Verse (Bait)',
+            lines: [
+              '[C]Mulailah dengan petikan [G]lembut di bagian ini',
+              '[Am]Ikuti ketukan vokal [F]secara perlahan',
+              '[Dm]Bangun dinamika menuju [G]bagian reff'
+            ]
+          },
+          {
+            name: 'Chorus (Reff)',
+            lines: [
+              '[C]Genjreng penuh pada [G]ketukan utama',
+              '[Am]Jaga perpindahan jari [F]tetap rileks dan stabil'
+            ]
+          }
+        ],
+        tips: [
+          {
+            title: 'Gunakan Fitur Transpose',
+            content: 'Tekan tombol +1 atau -1 pada bagian Lirik & Kord jika nada dasar lagu aslinya lebih tinggi atau rendah dari C Mayor.'
+          },
+          {
+            title: 'Tempel Lirik Sendiri',
+            content: 'Anda juga bisa menekan tombol "Tempel Lirik/Kord" di pojok kanan atas untuk memasukkan lirik & kord spesifik lagu ini.'
+          }
+        ]
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 9. PARSER TEKS LIRIK & KORD KUSTOM DARI PENGGUNA
+     * ============================================================================
+     */
+    function parseCustomSongText(title, artist, rawText) {
+      const lines = rawText.split('\n');
+      const foundChords = new Set();
+      const sections = [];
+      let currentSection = { name: 'Bagian Lagu', lines: [] };
+
+      lines.forEach((rawLine) => {
+        const trimmed = rawLine.trim();
+        if (!trimmed) return;
+
+        // Deteksi header bagian seperti [Verse 1] atau [Chorus] tanpa lirik di sampingnya
+        if (/^\[(Intro|Verse|Chorus|Reff|Bridge|Pre-Chorus|Outro|Interlude)[^\]]*\]$/i.test(trimmed)) {
+          if (currentSection.lines.length > 0) sections.push(currentSection);
+          currentSection = { name: trimmed.replace(/[\[\]]/g, ''), lines: [] };
+          return;
+        }
+
+        // Ekstrak semua kord dalam tanda kurung [C], [Am7], dll
+        const bracketMatches = trimmed.match(/\[([A-G][#b]?[^\]]*)\]/g);
+        if (bracketMatches) {
+          bracketMatches.forEach(m => foundChords.add(m.replace(/[\[\]]/g, '')));
+          currentSection.lines.push(trimmed);
+        } else {
+          // Cek apakah baris hanya berisi nama-nama kord yang dipisah spasi (misal: C   G   Am   F)
+          const tokens = trimmed.split(/\s+/);
+          const isChordOnlyLine = tokens.length > 0 && tokens.every(t => /^[A-G][#b]?(m|maj|min|sus|dim|aug|add|7|9|11|13|6)?(\/[A-G][#b]?)?$/.test(t));
+          if (isChordOnlyLine) {
+            tokens.forEach(t => foundChords.add(t));
+            currentSection.lines.push(tokens.map(t => `[${t}]`).join('   '));
+          } else {
+            currentSection.lines.push(trimmed);
+          }
+        }
+      });
+
+      if (currentSection.lines.length > 0) sections.push(currentSection);
+      const chordArray = foundChords.size > 0 ? Array.from(foundChords) : ['C', 'G', 'Am', 'F'];
+
+      return {
+        title: title || 'Lagu Kustom Saya',
+        artist: artist || 'Catatan Gitaris',
+        key: `${chordArray[0]} (Deteksi Otomatis)`,
+        bpm: 85,
+        timeSignature: '4/4',
+        capo: 'Sesuai Catatan',
+        difficulty: chordArray.some(c => c.includes('F') || c.includes('B')) ? 'Menengah' : 'Pemula',
+        summary: `Hasil bedah otomatis dari lirik & kord yang Anda tempel. Ditemukan ${chordArray.length} variasi kord unik dengan diagram fret interaktif.`,
+        chords: chordArray,
+        mainProgression: chordArray.slice(0, 4),
+        patterns: PRESET_SONGS[0].patterns,
+        sections: sections.length ? sections : [{ name: 'Lirik & Kord', lines: ['[C]Belum ada lirik'] }],
+        tips: [
+          {
+            title: 'Kord Terdeteksi Otomatis',
+            content: `Sistem mendeteksi kord: ${chordArray.join(', ')}. Klik masing-masing diagram di atas untuk mengecek posisi jari dan bunyinya.`
+          },
+          {
+            title: 'Gunakan Transpose & Auto-Scroll',
+            content: 'Sesuaikan ketinggian nada vokal Anda dengan tombol +1 / -1 dan aktifkan Auto-Scroll saat mulai bermain gitar.'
+          }
+        ]
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 10. INISIALISASI EVENT LISTENERS & UI INTERAKTIF
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Render daftar tombol lagu populer
+      const presetList = document.getElementById('preset-songs-list');
+      PRESET_SONGS.forEach((song) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chord-pill px-3.5 py-2 rounded-xl bg-stone-950 hover:bg-amber-500/15 border border-stone-800 hover:border-amber-500/50 text-xs text-stone-200 flex items-center gap-2 transition';
+        btn.innerHTML = `
+          <span class="font-bold text-amber-400">${song.title}</span>
+          <span class="text-stone-500">• ${song.artist}</span>
+        `;
+        btn.onclick = () => {
+          document.getElementById('song-search-input').value = `${song.title} - ${song.artist}`;
+          appState.currentSong = song;
+          appState.transposeSteps = 0;
+          renderSongBreakdown();
+          showToast(`Memuat "${song.title} - ${song.artist}"`, 'success');
+        };
+        presetList.appendChild(btn);
+      });
+
+      // Form Pencarian AI
+      document.getElementById('search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const query = document.getElementById('song-search-input').value.trim();
+        if (!query) {
+          showToast('Silakan ketik judul lagu atau nama artis terlebih dahulu.', 'error');
+          return;
+        }
+        analyzeSongWithGemini(query);
+      });
+
+      // Tombol Play/Stop Pola Iringan
+      document.getElementById('btn-play-strum').addEventListener('click', () => {
+        if (appState.isStrumming) {
+          stopStrumSimulator();
+        } else {
+          startStrumSimulator();
+        }
+      });
+
+      // Slider Tempo BPM
+      document.getElementById('bpm-slider').addEventListener('input', (e) => {
+        appState.bpm = parseInt(e.target.value, 10);
+        document.getElementById('bpm-display').textContent = `${appState.bpm} BPM`;
+      });
+
+      // Tombol Transpose +1 / -1
+      document.getElementById('btn-transpose-up').addEventListener('click', () => {
+        appState.transposeSteps = (appState.transposeSteps + 1) % 12;
+        renderSongBreakdown();
+      });
+      document.getElementById('btn-transpose-down').addEventListener('click', () => {
+        appState.transposeSteps = (appState.transposeSteps - 1) % 12;
+        renderSongBreakdown();
+      });
+
+      // Tombol Auto-Scroll
+      document.getElementById('btn-autoscroll').addEventListener('click', () => {
+        const sheet = document.getElementById('chord-sheet-container');
+        const btn = document.getElementById('btn-autoscroll');
+        const lbl = document.getElementById('label-autoscroll');
+
+        if (appState.isAutoScrolling) {
+          appState.isAutoScrolling = false;
+          clearInterval(appState.scrollTimer);
+          btn.classList.remove('bg-amber-500', 'text-stone-950');
+          btn.classList.add('bg-stone-800', 'text-stone-200');
+          lbl.textContent = 'Auto-Scroll';
+        } else {
+          appState.isAutoScrolling = true;
+          btn.classList.add('bg-amber-500', 'text-stone-950');
+          btn.classList.remove('bg-stone-800', 'text-stone-200');
+          lbl.textContent = 'Berhenti';
+
+          appState.scrollTimer = setInterval(() => {
+            const speed = parseInt(document.getElementById('scroll-speed-select').value, 10);
+            sheet.scrollTop += speed;
+            // Juga scroll halaman utama perlahan jika di mobile
+            if (sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 2) {
+              clearInterval(appState.scrollTimer);
+              appState.isAutoScrolling = false;
+              btn.classList.remove('bg-amber-500', 'text-stone-950');
+              btn.classList.add('bg-stone-800', 'text-stone-200');
+              lbl.textContent = 'Auto-Scroll';
+            }
+          }, 55);
+        }
+      });
+
+      // Salin Lirik & Kord ke Clipboard
+      document.getElementById('btn-copy-sheet').addEventListener('click', () => {
+        const song = appState.currentSong;
+        const steps = appState.transposeSteps;
+        let text = `${song.title} - ${song.artist}\nNada Dasar: ${song.key} | Tempo: ${song.bpm} BPM | Capo: ${song.capo}\n\n`;
+        song.sections.forEach(sec => {
+          text += `[${sec.name}]\n`;
+          sec.lines.forEach(line => {
+            text += line.replace(/\[([^\]]+)\]/g, (_, c) => `[${transposeChordName(c, steps)}]`) + '\n';
+          });
+          text += '\n';
+        });
+
+        const tempArea = document.createElement('textarea');
+        tempArea.value = text;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempArea);
+        showToast('Lirik & kord berhasil disalin ke clipboard!', 'success');
+      });
+
+      // Putar Progresi Utama
+      document.getElementById('btn-play-progression').addEventListener('click', toggleProgressionLoop);
+
+      // Mobile Tab Filter
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('bg-amber-500', 'text-stone-950', 'font-bold');
+            b.classList.add('text-stone-300', 'font-semibold');
+          });
+          btn.classList.add('bg-amber-500', 'text-stone-950', 'font-bold');
+          btn.classList.remove('text-stone-300', 'font-semibold');
+
+          const target = btn.getAttribute('data-tab');
+          const allSecs = document.querySelectorAll('.breakdown-section');
+          if (target === 'all') {
+            allSecs.forEach(s => s.classList.remove('hidden'));
+          } else {
+            allSecs.forEach(s => {
+              s.classList.toggle('hidden', s.id !== `sec-${target}`);
+            });
+          }
+        });
+      });
+
+      // Modal Tempel Lirik & Kord Kustom
+      const customModal = document.getElementById('modal-custom');
+      document.getElementById('btn-custom-modal').onclick = () => customModal.classList.remove('hidden');
+      document.getElementById('close-custom-modal').onclick = () => customModal.classList.add('hidden');
+      document.getElementById('cancel-custom-modal').onclick = () => customModal.classList.add('hidden');
+
+      document.getElementById('submit-custom-song').onclick = () => {
+        const title = document.getElementById('custom-title').value.trim();
+        const artist = document.getElementById('custom-artist').value.trim();
+        const raw = document.getElementById('custom-raw-text').value.trim();
+        if (!raw) {
+          showToast('Tempel lirik dan kord terlebih dahulu.', 'error');
+          return;
+        }
+        const parsed = parseCustomSongText(title, artist, raw);
+        appState.currentSong = parsed;
+        appState.transposeSteps = 0;
+        renderSongBreakdown();
+        customModal.classList.add('hidden');
+        showToast('Lirik & kord Anda berhasil dibedah!', 'success');
+      };
+
+      // Modal Referensi Nada Standar (Tuner)
+      const tunerModal = document.getElementById('modal-tuner');
+      const tunerGrid = document.getElementById('tuner-strings-grid');
+      const standardStrings = [
+        { num: 6, note: 'E2', label: 'Senar 6 (Paling Tebal)' },
+        { num: 5, note: 'A2', label: 'Senar 5' },
+        { num: 4, note: 'D3', label: 'Senar 4' },
+        { num: 3, note: 'G3', label: 'Senar 3' },
+        { num: 2, note: 'B3', label: 'Senar 2' },
+        { num: 1, note: 'E4', label: 'Senar 1 (Paling Tipis)' }
+      ];
+
+      standardStrings.forEach((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-3 rounded-xl bg-stone-950 hover:bg-amber-500/20 border border-stone-800 hover:border-amber-500 text-center transition group';
+        btn.innerHTML = `
+          <span class="block text-xl font-mono font-extrabold text-amber-400 group-hover:scale-110 transition">${st.note}</span>
+          <span class="block text-[10px] text-stone-400 mt-1">${st.label}</span>
+        `;
+        btn.onclick = () => {
+          synth.pluckString(idx, 0, 0, 2.8, 0.3);
+        };
+        tunerGrid.appendChild(btn);
+      });
+
+      document.getElementById('btn-tuner-modal').onclick = () => tunerModal.classList.remove('hidden');
+      document.getElementById('close-tuner-modal').onclick = () => tunerModal.classList.add('hidden');
+
+      // Render lagu default pertama kali
+      renderSongBreakdown();
+    });
+  </script>
+</body>
+</html>
